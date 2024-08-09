@@ -2,10 +2,12 @@ package com.umbrastack.ecommerce.controllers.exceptions;
 
 import com.umbrastack.ecommerce.services.exceptions.DatabaseException;
 import com.umbrastack.ecommerce.services.exceptions.ResourceNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -121,6 +123,30 @@ public class ResourceExceptionHandler {
         return problemDetail;
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException e, WebRequest request) {
+        HttpStatus status = HttpStatus.FORBIDDEN;
 
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, e.getMessage());
+        problemDetail.setTitle("Access Denied");
+        problemDetail.setType(URI.create("https://umbrastack.com"));
 
+        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty("path", request.getDescription(false).replace("uri=", ""));
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ProblemDetail handleIllegalState(IllegalStateException e, WebRequest request) {
+        HttpStatus status = HttpStatus.BAD_REQUEST; // 400 Bad Request
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, e.getMessage());
+        problemDetail.setTitle("Invalid Operation State");
+        problemDetail.setType(URI.create("https://umbrastack.com/errors/invalid-state"));
+        problemDetail.setProperty("timestamp", Instant.now());
+        problemDetail.setProperty("path", request.getDescription(false).replace("uri=", ""));
+
+        return problemDetail;
+    }
 }

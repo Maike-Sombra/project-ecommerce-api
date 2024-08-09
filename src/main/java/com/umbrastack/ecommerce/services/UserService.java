@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
 
     @Transactional(readOnly = true)
     public Page<UserResponseDTO> findAll(Pageable pageable){
@@ -34,7 +35,13 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public UserResponseDTO findMe() {
+        User me = authService.authenticated();
+        return new UserResponseDTO(me);
+    }
+    @Transactional(readOnly = true)
     public UserResponseDTO findById(Long id){
+        authService.validateSelfOrAdmin(id);
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
         return new UserResponseDTO(user);
@@ -61,6 +68,7 @@ public class UserService {
     }
     @Transactional
     public UserResponseDTO update(Long id, @Valid UserUpdateDTO dto){
+        authService.validateSelfOrAdmin(id);
         try {// o proxy é criado aqui
             User user = userRepository.getReferenceById(id);
             //Dirty checking: hibernate atualiza o banco no fim da transação

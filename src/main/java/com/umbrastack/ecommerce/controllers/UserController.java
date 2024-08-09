@@ -33,6 +33,13 @@ public class UserController {
         return ResponseEntity.ok(userService.findAll(pageable));
     }
 
+    @GetMapping(value = "/me")
+    public ResponseEntity<UserResponseDTO> findMe() {
+        UserResponseDTO dto = userService.findMe();
+        return ResponseEntity.ok(dto);
+    }
+
+
     @GetMapping(value = "/{id}")
     public ResponseEntity<UserResponseDTO> findById(@PathVariable Long id){
         UserResponseDTO dto = userService.findById(id);
