@@ -16,7 +16,15 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  h2:
+    console:
+      enabled: false
 api:
   security:
     token:
       secret: ${JWT_SECRET}
+server:
+  port: ${PORT:8080}
+
+cors:
+  origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
